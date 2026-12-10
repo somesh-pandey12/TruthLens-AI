@@ -15,7 +15,10 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     if (!api.tokenStore.get()) return;
-    api.getMe().then((r) => setUser(r.user)).catch(logout).finally(() => setLoading(false));
+    api.getMe()
+      .then((r) => setUser(r.user))
+      .catch((e) => { if (e.status === 401) logout(); })
+      .finally(() => setLoading(false));
   }, [logout]);
   useEffect(() => {
     window.addEventListener('auth:expired', logout);

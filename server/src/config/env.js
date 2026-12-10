@@ -1,12 +1,25 @@
 require('dotenv').config();
 
 const clean = (s) => String(s || '').trim().replace(/\/+$/, '');
+const isProd = process.env.NODE_ENV === 'production';
+
+let jwtSecret = (process.env.JWT_SECRET || '').trim();
+if (!jwtSecret) {
+  if (isProd) {
+    console.error('[env] FATAL: JWT_SECRET is not set. Set it in your hosting dashboard and redeploy.');
+    process.exit(1);
+  }
+  jwtSecret = 'dev-only-insecure-secret-change-me';
+  console.warn('[env] WARNING: JWT_SECRET missing in server/.env — using an insecure dev secret. Copy .env.example to .env.');
+} else if (jwtSecret.length < 32) {
+  console.warn('[env] WARNING: JWT_SECRET is shorter than 32 characters.');
+}
 
 const env = {
-  isProd: process.env.NODE_ENV === 'production',
+  isProd,
   port: Number(process.env.PORT) || 5000,
-  mongoUri: process.env.MONGO_URI || '',
-  jwtSecret: process.env.JWT_SECRET || '',
+  mongoUri: (process.env.MONGO_URI || '').trim(),
+  jwtSecret,
   clientUrls: (process.env.CLIENT_URL || 'http://localhost:5173')
     .split(',')
     .map(clean)
@@ -22,7 +35,7 @@ const env = {
   selfUrl: clean(process.env.RENDER_EXTERNAL_URL),
 };
 
-['MONGO_URI', 'JWT_SECRET', 'GROQ_API_KEY', 'TAVILY_API_KEY'].forEach((k) => {
+['MONGO_URI', 'GROQ_API_KEY', 'TAVILY_API_KEY'].forEach((k) => {
   if (!process.env[k]) console.warn(`[env] WARNING: ${k} is not set`);
 });
 

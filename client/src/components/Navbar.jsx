@@ -1,5 +1,5 @@
 import { Link, NavLink } from 'react-router-dom';
-import { LogOut } from 'lucide-react';
+import { LogOut, User } from 'lucide-react';
 import Logo from './Logo.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 
@@ -23,7 +23,9 @@ export default function Navbar() {
         <div className="flex items-center gap-2">
           {user ? (
             <>
-              <span className="hidden text-sm text-slate-600 sm:block">Hi, {user.name.split(' ')[0]}</span>
+              <Link to="/account" className="btn-ghost !px-3 !py-2" title="Account">
+                <User size={16} /> <span className="hidden sm:inline">Hi, {user.name.split(' ')[0]}</span>
+              </Link>
               <button onClick={logout} className="btn-ghost !px-3 !py-2" title="Sign out">
                 <LogOut size={16} /> <span className="hidden sm:inline">Sign out</span>
               </button>

@@ -25,7 +25,9 @@ async function request(path, { method = 'GET', body, timeout = 90000 } = {}) {
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
       if (res.status === 401 && token) window.dispatchEvent(new Event('auth:expired'));
-      throw new Error(data.message || 'Something went wrong. Please try again.');
+      const err = new Error(data.message || 'Something went wrong. Please try again.');
+      err.status = res.status;
+      throw err;
     }
     return data;
   } catch (e) {
@@ -41,6 +43,7 @@ export const wakeServer = () => request('/health', { timeout: 20000 }).catch(() 
 export const register = (b) => request('/api/auth/register', { method: 'POST', body: b });
 export const login = (b) => request('/api/auth/login', { method: 'POST', body: b });
 export const getMe = () => request('/api/auth/me');
+export const changePassword = (b) => request('/api/auth/change-password', { method: 'POST', body: b });
 export const analyze = (b) => request('/api/analysis/analyze', { method: 'POST', body: b, timeout: 120000 });
 export const getHistory = (page = 1) => request(`/api/analysis/history?page=${page}`);
 export const deleteAnalysis = (id) => request(`/api/analysis/history/${id}`, { method: 'DELETE' });
