@@ -3,7 +3,6 @@ require('dotenv').config();
 const clean = (s) => String(s || '').trim().replace(/\/+$/, '');
 const isProd = process.env.NODE_ENV === 'production';
 
-// Without JWT_SECRET, sign-in cannot issue session tokens (would fail with a 500).
 let jwtSecret = (process.env.JWT_SECRET || '').trim();
 if (!jwtSecret) {
   if (isProd) {
@@ -23,7 +22,7 @@ const env = {
   jwtSecret,
   clientUrls: (process.env.CLIENT_URL || 'http://localhost:5173')
     .split(',')
-    .map(clean)
+    .map(toOrigin)
     .filter(Boolean),
   googleClientId: (process.env.GOOGLE_CLIENT_ID || '').trim(),
   groqKey: (process.env.GROQ_API_KEY || '').trim(),
@@ -35,6 +34,15 @@ const env = {
   get groqModel() { return this.groqModels[0]; },
   tavilyKey: (process.env.TAVILY_API_KEY || '').trim(),
   selfUrl: clean(process.env.RENDER_EXTERNAL_URL),
+};
+
+const toOrigin = (s) => {
+  const v = String(s || '').trim().replace(/^["']+|["']+$/g, '').replace(/\/+$/, '');
+  try {
+    return new URL(v).origin.toLowerCase();
+  } catch {
+    return v.toLowerCase();
+  }
 };
 
 ['MONGO_URI', 'GOOGLE_CLIENT_ID', 'GROQ_API_KEY', 'TAVILY_API_KEY'].forEach((k) => {
