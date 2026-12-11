@@ -14,6 +14,7 @@ exports.analyze = async (req, res) => {
 
   const result = await analyzer.analyze({ text, url });
 
+  // req.user is always set here (route uses requireAuth). A failed save must not hide the result.
   let saved = false;
   try {
     await Analysis.create({ user: req.user.id, inputText: text, sourceUrl: url, ...result });
@@ -22,6 +23,7 @@ exports.analyze = async (req, res) => {
     console.warn('[history] save skipped:', e.message);
   }
   res.json({ ...result, saved });
+};
 
 exports.history = async (req, res) => {
   const page = Math.max(1, Number(req.query.page) || 1);
@@ -45,6 +47,7 @@ exports.status = (req, res) => {
   const db = ['disconnected', 'connected', 'connecting', 'disconnecting'][mongoose.connection.readyState];
   res.json({
     db,
+    googleAuth: Boolean(env.googleClientId),
     groqKey: Boolean(env.groqKey),
     tavilyKey: Boolean(env.tavilyKey),
     model: env.groqModel,
