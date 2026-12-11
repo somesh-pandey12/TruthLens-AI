@@ -13,8 +13,6 @@ exports.analyze = async (req, res) => {
   if (url && !/^https?:\/\/[^\s]+\.[^\s]+$/i.test(url)) throw new HttpError(400, 'Please enter a valid link starting with http:// or https://');
 
   const result = await analyzer.analyze({ text, url });
-
-  // req.user is always set here (route uses requireAuth). A failed save must not hide the result.
   let saved = false;
   try {
     await Analysis.create({ user: req.user.id, inputText: text, sourceUrl: url, ...result });
