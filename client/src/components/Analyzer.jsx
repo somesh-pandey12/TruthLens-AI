@@ -21,7 +21,6 @@ export default function Analyzer() {
   const [error, setError] = useState('');
   const [result, setResult] = useState(null);
 
-  // Loading ke time messages badalte rehte hain
   useEffect(() => {
     if (!loading) return;
     setStep(0);

@@ -15,16 +15,13 @@ exports.analyze = async (req, res) => {
   const result = await analyzer.analyze({ text, url });
 
   let saved = false;
-  if (req.user) {
-    try {
-      await Analysis.create({ user: req.user.id, inputText: text, sourceUrl: url, ...result });
-      saved = true;
-    } catch (e) {
-      console.warn('[history] save skipped:', e.message);
-    }
+  try {
+    await Analysis.create({ user: req.user.id, inputText: text, sourceUrl: url, ...result });
+    saved = true;
+  } catch (e) {
+    console.warn('[history] save skipped:', e.message);
   }
   res.json({ ...result, saved });
-};
 
 exports.history = async (req, res) => {
   const page = Math.max(1, Number(req.query.page) || 1);

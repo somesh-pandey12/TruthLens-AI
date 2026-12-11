@@ -1,5 +1,7 @@
-import { FileSearch, Globe2, ShieldCheck } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { FileSearch, Globe2, Lock, ShieldCheck } from 'lucide-react';
 import Analyzer from '../components/Analyzer.jsx';
+import { useAuth } from '../context/AuthContext.jsx';
 
 const HOW = [
   { icon: FileSearch, title: 'Paste or link', text: 'Drop in a headline, a forwarded message or a news link.' },
@@ -7,7 +9,24 @@ const HOW = [
   { icon: ShieldCheck, title: 'Clear verdict', text: 'AI weighs the evidence and shows a score with sources.' },
 ];
 
+function SignInGate() {
+  return (
+    <div className="card p-8 text-center">
+      <span className="mx-auto grid h-11 w-11 place-items-center rounded-full bg-brand-50 text-brand-700">
+        <Lock size={20} />
+      </span>
+      <h2 className="mt-4 text-lg font-bold text-slate-900">Sign in to start analyzing</h2>
+      <p className="mx-auto mt-1 max-w-sm text-sm text-slate-600">
+        Sign in with your Google account to check claims and keep every result in your history.
+      </p>
+      <Link to="/login" state={{ from: '/' }} className="btn-primary mt-5">Sign in with Google</Link>
+    </div>
+  );
+}
+
 export default function Home() {
+  const { user, loading } = useAuth();
+
   return (
     <>
       <section className="bg-gradient-to-b from-brand-50 via-white to-slate-50">
@@ -25,7 +44,13 @@ export default function Home() {
       </section>
 
       <section className="mx-auto -mt-2 max-w-3xl px-4 pb-16">
-        <Analyzer />
+        {loading ? (
+          <p className="py-10 text-center text-sm text-slate-500">Loading…</p>
+        ) : user ? (
+          <Analyzer />
+        ) : (
+          <SignInGate />
+        )}
 
         <div className="mt-14 grid gap-4 sm:grid-cols-3">
           {HOW.map(({ icon: Icon, title, text }) => (
