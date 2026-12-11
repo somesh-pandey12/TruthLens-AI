@@ -3,6 +3,7 @@ require('dotenv').config();
 const clean = (s) => String(s || '').trim().replace(/\/+$/, '');
 const isProd = process.env.NODE_ENV === 'production';
 
+// Without JWT_SECRET, sign-in cannot issue session tokens (would fail with a 500).
 let jwtSecret = (process.env.JWT_SECRET || '').trim();
 if (!jwtSecret) {
   if (isProd) {
@@ -24,6 +25,7 @@ const env = {
     .split(',')
     .map(clean)
     .filter(Boolean),
+  googleClientId: (process.env.GOOGLE_CLIENT_ID || '').trim(),
   groqKey: (process.env.GROQ_API_KEY || '').trim(),
 
   groqModels: (process.env.GROQ_MODEL || 'openai/gpt-oss-120b,qwen/qwen3.6-27b,openai/gpt-oss-20b')
@@ -35,7 +37,7 @@ const env = {
   selfUrl: clean(process.env.RENDER_EXTERNAL_URL),
 };
 
-['MONGO_URI', 'GROQ_API_KEY', 'TAVILY_API_KEY'].forEach((k) => {
+['MONGO_URI', 'GOOGLE_CLIENT_ID', 'GROQ_API_KEY', 'TAVILY_API_KEY'].forEach((k) => {
   if (!process.env[k]) console.warn(`[env] WARNING: ${k} is not set`);
 });
 

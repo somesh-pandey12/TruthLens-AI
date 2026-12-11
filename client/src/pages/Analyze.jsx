@@ -108,7 +108,7 @@ export default function Analyze() {
           <ResultPanel result={result} />
           {!user && (
             <p className="mt-4 text-sm text-slate-600">
-              <Link to="/register" className="link">Create a free account</Link> to keep results in your history.
+              <Link to="/login" className="link">Sign in with Google</Link> to keep results in your history.
             </p>
           )}
         </div>

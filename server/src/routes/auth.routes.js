@@ -5,9 +5,7 @@ const requireDb = require('../middleware/requireDb');
 const { authLimiter } = require('../middleware/rateLimit');
 const { asyncHandler } = require('../utils/helpers');
 
-router.post('/register', requireDb, authLimiter, asyncHandler(c.register));
-router.post('/login', requireDb, authLimiter, asyncHandler(c.login));
+router.post('/google', requireDb, authLimiter, asyncHandler(c.google));
 router.get('/me', requireAuth, requireDb, asyncHandler(c.me));
-router.post('/change-password', requireAuth, requireDb, authLimiter, asyncHandler(c.changePassword));
 
 module.exports = router;

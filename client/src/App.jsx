@@ -4,9 +4,8 @@ import Navbar from './components/Navbar.jsx';
 import Footer from './components/Footer.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import Home from './pages/Home.jsx';
-import Auth from './pages/Auth.jsx';
+import Login from './pages/Login.jsx';
 import History from './pages/History.jsx';
-import Account from './pages/Account.jsx';
 import { wakeServer } from './lib/api.js';
 
 export default function App() {
@@ -18,10 +17,10 @@ export default function App() {
       <main className="flex-1">
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/login" element={<Auth key="login" mode="login" />} />
-          <Route path="/register" element={<Auth key="register" mode="register" />} />
+          <Route path="/login" element={<Login />} />
+          {}
+          <Route path="/register" element={<Navigate to="/login" replace />} />
           <Route path="/history" element={<ProtectedRoute><History /></ProtectedRoute>} />
-          <Route path="/account" element={<ProtectedRoute><Account /></ProtectedRoute>} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>

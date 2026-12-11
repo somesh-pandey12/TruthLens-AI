@@ -1,5 +1,5 @@
 import { Link, NavLink } from 'react-router-dom';
-import { LogOut, User } from 'lucide-react';
+import { LogOut } from 'lucide-react';
 import Logo from './Logo.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 
@@ -23,18 +23,25 @@ export default function Navbar() {
         <div className="flex items-center gap-2">
           {user ? (
             <>
-              <Link to="/account" className="btn-ghost !px-3 !py-2" title="Account">
-                <User size={16} /> <span className="hidden sm:inline">Hi, {user.name.split(' ')[0]}</span>
-              </Link>
+              {user.picture ? (
+                <img
+                  src={user.picture}
+                  alt=""
+                  referrerPolicy="no-referrer"
+                  className="h-8 w-8 rounded-full border border-slate-200"
+                />
+              ) : (
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-200 text-sm font-semibold text-slate-700">
+                  {user.name.charAt(0).toUpperCase()}
+                </span>
+              )}
+              <span className="hidden text-sm text-slate-600 sm:block">Hi, {user.name.split(' ')[0]}</span>
               <button onClick={logout} className="btn-ghost !px-3 !py-2" title="Sign out">
                 <LogOut size={16} /> <span className="hidden sm:inline">Sign out</span>
               </button>
             </>
           ) : (
-            <>
-              <Link to="/login" className="rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:text-slate-900">Sign in</Link>
-              <Link to="/register" className="btn-primary !py-2">Create account</Link>
-            </>
+            <Link to="/login" className="btn-primary !py-2">Sign in with Google</Link>
           )}
         </div>
       </div>
