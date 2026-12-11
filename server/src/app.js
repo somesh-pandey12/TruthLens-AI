@@ -28,7 +28,7 @@ app.use(morgan(env.isProd ? 'combined' : 'dev'));
 
 app.get('/', (req, res) => res.json({ name: 'TruthLens API', status: 'ok' }));
 app.get('/health', (req, res) =>
-  res.json({ status: 'ok', time: new Date().toISOString(), commit: (process.env.RENDER_GIT_COMMIT || 'local').slice(0, 7) })
+  res.json({ status: 'ok', auth: 'google', time: new Date().toISOString(), commit: (process.env.RENDER_GIT_COMMIT || 'local').slice(0, 7) })
 );
 
 app.use('/api', globalLimiter);

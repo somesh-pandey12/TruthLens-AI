@@ -7,6 +7,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import * as api from '../lib/api.js';
 
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
+
 export default function Login() {
   const { user, signIn } = useAuth();
   const navigate = useNavigate();
@@ -46,22 +47,26 @@ export default function Login() {
           <p role="alert" className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
             Google sign-in is not configured. Set <code>VITE_GOOGLE_CLIENT_ID</code> and rebuild the client.
           </p>
-        ) : loading ? (
-          <p className="flex items-center justify-center gap-2 py-3 text-sm text-slate-600">
-            <Loader2 size={16} className="animate-spin" /> Signing you in…
-          </p>
         ) : (
-          <div className="flex justify-center">
-            <GoogleLogin
-              onSuccess={onSuccess}
-              onError={() => setError('Google sign-in was cancelled or failed. Please try again.')}
-              theme="outline"
-              size="large"
-              shape="pill"
-              text="continue_with"
-              width="280"
-            />
-          </div>
+          <>
+            {loading && (
+              <p className="flex items-center justify-center gap-2 py-3 text-sm text-slate-600">
+                <Loader2 size={16} className="animate-spin" /> Signing you in…
+              </p>
+            )}
+            {}
+            <div className={loading ? 'hidden' : 'flex justify-center'}>
+              <GoogleLogin
+                onSuccess={onSuccess}
+                onError={() => setError('Google sign-in was cancelled or failed. Please try again.')}
+                theme="outline"
+                size="large"
+                shape="pill"
+                text="continue_with"
+                width="280"
+              />
+            </div>
+          </>
         )}
 
         {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
