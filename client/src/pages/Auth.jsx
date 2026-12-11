@@ -32,9 +32,10 @@ export default function Auth({ mode }) {
   const location = useLocation();
   const from = location.state?.from || '/';
 
-  const [form, setForm] = useState({ name: '', email: '', password: '', confirm: '' });
+  const [form, setForm] = useState({ name: '', email: location.state?.email || '', password: '', confirm: '' });
   const [errors, setErrors] = useState({});
   const [error, setError] = useState('');
+  const [emailTaken, setEmailTaken] = useState(false);
   const [loading, setLoading] = useState(false);
 
   if (user) return <Navigate to={from} replace />;
@@ -43,6 +44,7 @@ export default function Auth({ mode }) {
     setForm({ ...form, [k]: e.target.value });
     if (errors[k]) setErrors({ ...errors, [k]: undefined });
     if (error) setError('');
+    setEmailTaken(false);
   };
   const border = (k) => (errors[k] ? '!border-red-400 focus:!ring-red-100' : '');
 
@@ -50,6 +52,7 @@ export default function Auth({ mode }) {
     e.preventDefault();
     if (loading) return;
     setError('');
+    setEmailTaken(false);
 
     const found = validate(isLogin, form);
     setErrors(found);
@@ -65,6 +68,7 @@ export default function Auth({ mode }) {
       navigate(from, { replace: true });
     } catch (err) {
       setError(err.message);
+      setEmailTaken(!isLogin && err.status === 409);
     } finally {
       setLoading(false);
     }
@@ -118,7 +122,20 @@ export default function Auth({ mode }) {
           </div>
         )}
 
-        {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+        {error && (
+          <div role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+            <p>{error}</p>
+            {emailTaken && (
+              <Link
+                to="/login"
+                state={{ ...location.state, email: form.email.trim() }}
+                className="mt-1 inline-block font-semibold text-brand-700 underline"
+              >
+                Sign in with this email instead
+              </Link>
+            )}
+          </div>
+        )}
 
         <button type="submit" className="btn-primary w-full" disabled={loading}>
           {loading && <Loader2 size={16} className="animate-spin" />} {isLogin ? 'Sign in' : 'Create account'}
