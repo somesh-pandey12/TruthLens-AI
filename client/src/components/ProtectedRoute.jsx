@@ -4,6 +4,6 @@ import { useAuth } from '../context/AuthContext.jsx';
 export default function ProtectedRoute({ children }) {
   const { user, loading } = useAuth();
   const location = useLocation();
-  if (loading) return <p className="py-24 text-center text-sm text-slate-500">Loading…</p>;
+  if (loading) return <p className="container-page py-24 font-mono text-xs uppercase tracking-wider text-ink-500">Loading…</p>;
   return user ? children : <Navigate to="/login" replace state={{ from: location.pathname }} />;
 }

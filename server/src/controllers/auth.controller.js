@@ -8,7 +8,6 @@ const googleClient = new OAuth2Client(env.googleClientId);
 const sign = (user) => jwt.sign({ id: user._id }, env.jwtSecret, { expiresIn: '7d' });
 const publicUser = (u) => ({ id: u._id, name: u.name, email: u.email, picture: u.picture || '' });
 
-// POST /api/auth/google  { credential }  ->  { token, user }
 exports.google = async (req, res) => {
   const credential = String(req.body.credential || '');
   if (!credential) throw new HttpError(400, 'Missing Google credential');

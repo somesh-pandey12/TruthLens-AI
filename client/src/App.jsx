@@ -6,6 +6,7 @@ import ProtectedRoute from './components/ProtectedRoute.jsx';
 import Home from './pages/Home.jsx';
 import Login from './pages/Login.jsx';
 import History from './pages/History.jsx';
+import Methodology from './pages/Methodology.jsx';
 import { wakeServer } from './lib/api.js';
 
 export default function App() {
@@ -20,6 +21,7 @@ export default function App() {
           <Route path="/login" element={<Login />} />
           {}
           <Route path="/register" element={<Navigate to="/login" replace />} />
+          <Route path="/methodology" element={<Methodology />} />
           <Route path="/history" element={<ProtectedRoute><History /></ProtectedRoute>} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

@@ -1,65 +1,134 @@
 import { Link } from 'react-router-dom';
-import { FileSearch, Globe2, Lock, ShieldCheck } from 'lucide-react';
 import Analyzer from '../components/Analyzer.jsx';
+import GoogleSignIn from '../components/GoogleSignIn.jsx';
+import { VERDICTS } from '../lib/verdict.js';
 import { useAuth } from '../context/AuthContext.jsx';
 
-const HOW = [
-  { icon: FileSearch, title: 'Paste or link', text: 'Drop in a headline, a forwarded message or a news link.' },
-  { icon: Globe2, title: 'Live web check', text: 'We search trusted sources on the web in real time.' },
-  { icon: ShieldCheck, title: 'Clear verdict', text: 'AI weighs the evidence and shows a score with sources.' },
+const CONTENTS = [
+  { title: 'Verdict', text: 'Likely true, likely false, misleading or unverified.' },
+  { title: 'Credibility score', text: 'A score from 0 to 100, with the confidence of the assessment.' },
+  { title: 'Evidence', text: 'Up to eight live sources, each marked as supporting, contradicting or related.' },
+  { title: 'Content signals', text: 'The tone of the text and any red flags found in it.' },
 ];
 
-function SignInGate() {
-  return (
-    <div className="card p-8 text-center">
-      <span className="mx-auto grid h-11 w-11 place-items-center rounded-full bg-brand-50 text-brand-700">
-        <Lock size={20} />
-      </span>
-      <h2 className="mt-4 text-lg font-bold text-slate-900">Sign in to start analyzing</h2>
-      <p className="mx-auto mt-1 max-w-sm text-sm text-slate-600">
-        Sign in with your Google account to check claims and keep every result in your history.
-      </p>
-      <Link to="/login" state={{ from: '/' }} className="btn-primary mt-5">Sign in with Google</Link>
-    </div>
-  );
-}
+const STEPS = [
+  { title: 'Submit', text: 'Paste a claim, headline or forwarded message, or add a link. If you add a link, the article text is read as well.' },
+  { title: 'Search', text: 'The claim is searched against the live web and up to eight distinct sources are collected as evidence.' },
+  { title: 'Assess', text: 'An AI model weighs only that evidence and returns a verdict, a credibility score and the stance of each source.' },
+];
+
+const READING = [
+  { key: 'TRUE', text: 'Independent, reputable sources report the same facts.' },
+  { key: 'FALSE', text: 'The retrieved evidence directly contradicts the claim.' },
+  { key: 'MISLEADING', text: 'Partly accurate, but exaggerated, out of date or missing important context.' },
+  { key: 'UNVERIFIED', text: 'The retrieved evidence does not settle the claim. Scores are held between 35 and 65.' },
+];
 
 export default function Home() {
   const { user, loading } = useAuth();
 
   return (
     <>
-      <section className="bg-gradient-to-b from-brand-50 via-white to-slate-50">
-        <div className="mx-auto max-w-3xl px-4 pb-10 pt-14 text-center sm:pt-20">
-          <span className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-white px-3 py-1 text-xs font-semibold text-brand-700">
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-brand-500" /> Live web search + AI reasoning
-          </span>
-          <h1 className="mt-5 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">
-            Check before you <span className="text-brand-600">share</span>.
-          </h1>
-          <p className="mx-auto mt-4 max-w-xl text-base text-slate-600">
-            Paste any news, headline or viral post. TruthLens compares it with live sources and tells you how credible it is.
-          </p>
+      {/* Hero */}
+      <section className="border-b border-ink-200">
+        <div className="container-page grid gap-12 py-16 lg:grid-cols-12 lg:py-24">
+          <div className="lg:col-span-7">
+            <p className="label">Claim verification</p>
+            <h1 className="mt-4 text-4xl font-semibold leading-[1.1] tracking-tight sm:text-5xl lg:text-[3.4rem]">
+              Check a claim against live sources before you share it.
+            </h1>
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-600">
+              Paste a headline, a forwarded message or a news link. TruthLens searches the web, weighs what it finds and
+              returns a sourced assessment with a credibility score.
+            </p>
+            <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3">
+              <a href="#verify" className="btn-primary">Start a verification</a>
+              <Link to="/methodology" className="link text-sm font-medium">Read the methodology</Link>
+            </div>
+          </div>
+
+          <aside className="lg:col-span-5" aria-label="What each report contains">
+            <div className="panel">
+              <p className="label border-b border-ink-200 bg-ink-50 px-5 py-2.5">Each report contains</p>
+              <ol className="divide-y divide-ink-100">
+                {CONTENTS.map((c, i) => (
+                  <li key={c.title} className="grid grid-cols-[2rem_1fr] gap-3 px-5 py-4">
+                    <span className="font-mono text-xs text-ink-400">{String(i + 1).padStart(2, '0')}</span>
+                    <div>
+                      <p className="text-sm font-semibold text-ink-900">{c.title}</p>
+                      <p className="mt-0.5 text-sm text-ink-600">{c.text}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </aside>
         </div>
       </section>
 
-      <section className="mx-auto -mt-2 max-w-3xl px-4 pb-16">
-        {loading ? (
-          <p className="py-10 text-center text-sm text-slate-500">Loading…</p>
-        ) : user ? (
-          <Analyzer />
-        ) : (
-          <SignInGate />
-        )}
+      {/* Workspace */}
+      <section id="verify" className="container-page scroll-mt-20 py-16">
+        <div className="mb-8 max-w-2xl">
+          <p className="label">Verify</p>
+          <h2 className="mt-2 text-3xl font-semibold tracking-tight">Submit a claim</h2>
+          <p className="mt-2 text-ink-600">Results are saved to your history so you can return to them later.</p>
+        </div>
 
-        <div className="mt-14 grid gap-4 sm:grid-cols-3">
-          {HOW.map(({ icon: Icon, title, text }) => (
-            <div key={title} className="card p-5">
-              <span className="grid h-9 w-9 place-items-center rounded-lg bg-brand-50 text-brand-700"><Icon size={18} /></span>
-              <h3 className="mt-3 text-sm font-bold text-slate-900">{title}</h3>
-              <p className="mt-1 text-sm text-slate-600">{text}</p>
+        <div className="max-w-3xl">
+          {loading ? (
+            <p className="panel px-6 py-10 text-sm text-ink-500">Loading…</p>
+          ) : user ? (
+            <Analyzer />
+          ) : (
+            <div className="panel p-6 sm:p-8">
+              <h3 className="text-xl font-semibold">Sign in to run a verification</h3>
+              <p className="mt-2 max-w-md text-sm text-ink-600">
+                A Google account is required so that each assessment can be saved to your personal history.
+              </p>
+              <div className="mt-6"><GoogleSignIn /></div>
             </div>
-          ))}
+          )}
+        </div>
+      </section>
+
+      {/* Process */}
+      <section className="border-y border-ink-200 bg-white">
+        <div className="container-page py-16">
+          <p className="label">Process</p>
+          <h2 className="mt-2 text-3xl font-semibold tracking-tight">How an assessment is produced</h2>
+          <ol className="mt-10 grid gap-10 md:grid-cols-3">
+            {STEPS.map((s, i) => (
+              <li key={s.title} className="border-t-2 border-ink-900 pt-4">
+                <p className="font-mono text-xs text-ink-500">{String(i + 1).padStart(2, '0')}</p>
+                <h3 className="mt-2 text-xl font-semibold">{s.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-ink-600">{s.text}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* Reading the result */}
+      <section className="container-page py-16">
+        <div className="grid gap-10 lg:grid-cols-12">
+          <div className="lg:col-span-4">
+            <p className="label">Reference</p>
+            <h2 className="mt-2 text-3xl font-semibold tracking-tight">Reading a verdict</h2>
+            <p className="mt-3 text-sm leading-relaxed text-ink-600">
+              The verdict describes how well the retrieved evidence supports the claim. It is not a judgement of the author&apos;s intent.
+            </p>
+          </div>
+          <dl className="divide-y divide-ink-200 border-y border-ink-200 lg:col-span-8">
+            {READING.map((r) => (
+              <div key={r.key} className="grid gap-1 py-4 sm:grid-cols-[11rem_1fr] sm:gap-6">
+                <dt className="flex items-center gap-2.5 text-sm font-semibold text-ink-900">
+                  <span className={`h-2.5 w-2.5 ${VERDICTS[r.key].swatch}`} />
+                  {VERDICTS[r.key].label}
+                </dt>
+                <dd className="text-sm text-ink-600">{r.text}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
     </>

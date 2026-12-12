@@ -3,21 +3,41 @@
 @tailwind utilities;
 
 @layer base {
-  html { @apply bg-slate-50 text-slate-900 antialiased; }
-  body { @apply font-sans; }
+  html { @apply bg-paper text-ink-800 antialiased; }
+  body { @apply font-sans text-[15px] leading-relaxed; }
+  h1, h2, h3 { @apply font-serif text-ink-900; }
+  ::selection { background: #d3e5e2; }
+  :focus-visible { outline: 2px solid #0f5c58; outline-offset: 2px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
 }
 
 @layer components {
-  .card { @apply rounded-2xl border border-slate-200 bg-white shadow-soft; }
+  .container-page { @apply mx-auto w-full max-w-6xl px-5 sm:px-8; }
+
+  .panel { @apply rounded-md border border-ink-200 bg-white; }
+
+  .label { @apply font-mono text-[11px] font-medium uppercase tracking-[0.09em] text-ink-500; }
+
   .input {
-    @apply w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900
-           placeholder:text-slate-400 outline-none transition
-           focus:border-brand-600 focus:ring-4 focus:ring-brand-100;
+    @apply w-full rounded border border-ink-300 bg-white px-3 py-2.5 text-[15px] text-ink-900
+           placeholder:text-ink-400 outline-none transition-colors
+           focus:border-brand-600 focus:ring-1 focus:ring-brand-600;
   }
+
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition
-           disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex items-center justify-center gap-2 rounded px-4 py-2.5 text-sm font-medium transition-colors
+           disabled:cursor-not-allowed disabled:opacity-55;
   }
-  .btn-primary { @apply btn bg-brand-600 text-white hover:bg-brand-700 active:scale-[.98]; }
-  .btn-ghost { @apply btn border border-slate-300 bg-white text-slate-700 hover:bg-slate-50; }
+  .btn-primary { @apply btn bg-brand-600 text-white hover:bg-brand-700; }
+  .btn-secondary { @apply btn border border-ink-300 bg-white text-ink-800 hover:bg-ink-50; }
+  .btn-ghost { @apply btn text-ink-600 hover:bg-ink-100 hover:text-ink-900; }
+
+  .link { @apply text-brand-700 underline underline-offset-2 hover:text-brand-900; }
+
+  .alert-error {
+    @apply border-l-2 border-verdict-false bg-verdict-false-tint px-3 py-2 text-sm text-verdict-false;
+  }
 }

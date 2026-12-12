@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Link2, Loader2, ScanSearch } from 'lucide-react';
+import { Check, Loader2 } from 'lucide-react';
 import { analyze } from '../lib/api.js';
-import { useAuth } from '../context/AuthContext.jsx';
 import ResultView from './ResultView.jsx';
 
 const SAMPLES = [
@@ -10,10 +9,9 @@ const SAMPLES = [
   { label: 'Policy news', text: 'The central government has announced a new education policy that will be applied across all states from next year.' },
 ];
 
-const STEPS = ['Reading your content…', 'Searching the live web…', 'Comparing trusted sources…', 'Weighing the evidence…'];
+const STEPS = ['Reading the submission', 'Searching the live web', 'Comparing sources', 'Weighing the evidence'];
 
 export default function Analyzer() {
-  const { user } = useAuth();
   const [text, setText] = useState('');
   const [url, setUrl] = useState('');
   const [loading, setLoading] = useState(false);
@@ -30,7 +28,8 @@ export default function Analyzer() {
 
   const submit = async (e) => {
     e.preventDefault();
-    if (!text.trim() && !url.trim()) return setError('Paste a claim or add a news link first.');
+    if (loading) return;
+    if (!text.trim() && !url.trim()) return setError('Enter a claim or add a news link first.');
     setError('');
     setResult(null);
     setLoading(true);
@@ -45,43 +44,70 @@ export default function Analyzer() {
 
   return (
     <div className="space-y-6">
-      <form onSubmit={submit} className="card p-5 sm:p-6">
-        <div className="mb-1.5 flex items-center justify-between">
-          <label htmlFor="content" className="text-sm font-semibold text-slate-800">Content to check</label>
-          <span className="text-xs text-slate-400">{text.length} / 5000</span>
+      <form onSubmit={submit} className="panel">
+        <div className="flex items-center justify-between border-b border-ink-200 bg-ink-50 px-5 py-2.5">
+          <span className="label">New verification</span>
+          <span className="font-mono text-[11px] tabular-nums text-ink-500">{text.length} / 5000</span>
         </div>
-        <textarea
-          id="content" rows={5} maxLength={5000} value={text} onChange={(e) => setText(e.target.value)}
-          placeholder="Paste a headline, article excerpt or social media post…" className="input resize-y"
-        />
 
-        <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-slate-500">
-          Try a sample:
-          {SAMPLES.map((s) => (
-            <button key={s.label} type="button" onClick={() => { setText(s.text); setUrl(''); }}
-              className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 font-medium text-slate-600 hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700">
-              {s.label}
+        <div className="p-5 sm:p-6">
+          <label htmlFor="content" className="mb-1.5 block text-sm font-medium text-ink-900">Claim or content</label>
+          <textarea
+            id="content" rows={6} maxLength={5000} value={text} onChange={(e) => setText(e.target.value)}
+            placeholder="Paste a headline, an article excerpt or a social media post…" className="input resize-y"
+          />
+
+          <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-500">
+            <span className="font-mono uppercase tracking-wider">Examples</span>
+            {SAMPLES.map((s) => (
+              <button
+                key={s.label} type="button" onClick={() => { setText(s.text); setUrl(''); }}
+                className="text-brand-700 underline underline-offset-2 hover:text-brand-900"
+              >
+                {s.label}
+              </button>
+            ))}
+          </p>
+
+          <label htmlFor="url" className="mb-1.5 mt-6 block text-sm font-medium text-ink-900">
+            News link <span className="font-normal text-ink-500">(optional)</span>
+          </label>
+          <input
+            id="url" type="url" value={url} onChange={(e) => setUrl(e.target.value)}
+            placeholder="https://example.com/news/article" className="input"
+          />
+
+          {error && <p role="alert" className="alert-error mt-5">{error}</p>}
+
+          <div className="mt-6 flex items-center gap-4">
+            <button type="submit" disabled={loading} className="btn-primary">
+              {loading ? <><Loader2 size={15} className="animate-spin" /> Verifying…</> : 'Run verification'}
             </button>
-          ))}
+            <span className="hidden text-xs text-ink-500 sm:inline">Usually takes 10–30 seconds.</span>
+          </div>
         </div>
-
-        <label htmlFor="url" className="mb-1.5 mt-5 block text-sm font-semibold text-slate-800">
-          News link <span className="font-normal text-slate-400">(optional)</span>
-        </label>
-        <div className="relative">
-          <Link2 size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input id="url" type="url" value={url} onChange={(e) => setUrl(e.target.value)}
-            placeholder="https://example.com/news/article" className="input !pl-10" />
-        </div>
-
-        {error && <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
-
-        <button type="submit" disabled={loading} className="btn-primary mt-5 w-full sm:w-auto">
-          {loading ? <><Loader2 size={16} className="animate-spin" /> {STEPS[step]}</> : <><ScanSearch size={16} /> Analyze</>}
-        </button>
       </form>
 
-      {result && <ResultView result={result} canSave={Boolean(user)} saved={result.saved} />}
+      {loading && (
+        <ol className="panel divide-y divide-ink-100" aria-live="polite" aria-label="Verification progress">
+          {STEPS.map((s, i) => (
+            <li key={s} className={`flex items-center gap-3 px-5 py-3 text-sm ${i > step ? 'text-ink-400' : 'text-ink-800'}`}>
+              <span className="grid h-4 w-4 place-items-center">
+                {i < step ? (
+                  <Check size={15} className="text-verdict-true" />
+                ) : i === step ? (
+                  <Loader2 size={15} className="animate-spin text-brand-600" />
+                ) : (
+                  <span className="h-1.5 w-1.5 bg-ink-300" />
+                )}
+              </span>
+              {s}
+            </li>
+          ))}
+        </ol>
+      )}
+
+      {result && <ResultView result={result} saved={result.saved} />}
     </div>
   );
 }
